@@ -41,5 +41,28 @@ class CalculatorTests(unittest.TestCase):
             output.assert_any_call("24 / 6 = 4")
 
 
+class HistoryTests(unittest.TestCase):
+    def session(self, *answers):
+        with patch("builtins.input", side_effect=answers), patch("builtins.print") as output:
+            main()
+        return [call.args[0] for call in output.call_args_list]
+
+    def test_empty(self):
+        self.assertIn("История пуста.", self.session("h", "q"))
+
+    def test_order_and_errors(self):
+        lines = self.session("8", "+", "4", "9", "/", "0", "7", "*", "3", "h", "q")
+        self.assertEqual(lines[-3:], ["История вычислений:", "1. 8 + 4 = 12", "2. 7 * 3 = 21"])
+
+    def test_repeated_view(self):
+        lines = self.session("2", "+", "2", "h", "H", "q")
+        self.assertEqual(lines.count("1. 2 + 2 = 4"), 2)
+        self.assertNotIn("2. 2 + 2 = 4", lines)
+
+    def test_reset_after_exit(self):
+        self.session("1", "+", "2", "q")
+        self.assertIn("История пуста.", self.session("h", "q"))
+
+
 if __name__ == "__main__":
     unittest.main()
