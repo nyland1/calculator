@@ -31,11 +31,20 @@ def calculate(a, op, b):
 
 
 def main():
-    print("Калькулятор. Для выхода вместо первого числа введите q.")
+    history = []
+    print("Вместо первого числа введите h для просмотра истории или q для выхода.")
     while True:
         first = input("Первое число: ").strip()
         if first.lower() == "q":
             return
+        if first.lower() == "h":
+            if not history:
+                print("История пуста.")
+            else:
+                print("История вычислений:")
+                for number, entry in enumerate(history, start=1):
+                    print(f"{number}. {entry}")
+            continue
         try:
             a = read_number(first)
             op = input("Операция (+, -, *, /): ").strip()
@@ -44,7 +53,9 @@ def main():
         except ValueError as error:
             print("Ошибка:", str(error))
             continue
-        print(f"{a:.12g} {op} {b:.12g} = {result:.12g}")
+        entry = f"{a:.12g} {op} {b:.12g} = {result:.12g}"
+        history.append(entry)
+        print(entry)
 
 
 if __name__ == "__main__":
